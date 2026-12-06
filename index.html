@@ -4,78 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>HCAS · Prototype test hub</title>
+<title>Protected</title>
 <style>
-  :root { color-scheme: dark; --bg:#161826; --surface:#1d1f2e; --text:#e9e9ed; --muted:#a3a5b4;
-          --line:rgba(233,233,237,.12); --accent:#3ee0a0; --accent-text:#a6f0cf; --warn:#ffd88a; }
+  :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; color:var(--text);
-         background:radial-gradient(900px 600px at 15% 0%, rgba(62,224,160,.07), transparent 65%), var(--bg);
-         font:15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width:860px; margin:0 auto; padding:56px 20px 64px; display:flex; flex-direction:column; gap:32px; }
-  .eyebrow { margin:0; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-  h1 { margin:6px 0 10px; font-size:32px; font-weight:500; letter-spacing:-.02em; line-height:1.15; }
-  .lede { margin:0; color:var(--muted); max-width:640px; }
-  ul { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
-  a.card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 16px; align-items:start; padding:20px 22px;
-           border:1px solid var(--line); border-radius:14px; background:rgba(29,31,46,.8); color:var(--text);
-           text-decoration:none; transition:border-color .15s; }
-  a.card:hover { border-color:rgba(62,224,160,.55); }
-  a.card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-  .name { font-size:18px; font-weight:500; }
-  .tag { justify-self:end; font-size:12px; padding:3px 9px; border-radius:999px; border:1px solid rgba(62,224,160,.45);
-         color:var(--accent-text); white-space:nowrap; }
-  .tag.lock { border-color:rgba(255,216,138,.5); color:var(--warn); }
-  .desc { grid-column:1 / -1; margin:0; color:var(--muted); font-size:14px; }
-  .url { grid-column:1 / -1; font:12px ui-monospace, Menlo, monospace; color:var(--accent-text); overflow-wrap:anywhere; }
-  .tip { margin:0; padding:14px 16px; border-left:2px solid var(--accent); background:rgba(62,224,160,.05);
-         color:var(--muted); font-size:14px; border-radius:0 8px 8px 0; }
-  footer { color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:18px; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#161826; color:#e9e9ed;
+         font:15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  form { width:min(360px, calc(100vw - 32px)); display:flex; flex-direction:column; gap:12px; padding:28px;
+         border:1px solid rgba(233,233,237,.12); border-radius:14px; background:#1d1f2e; }
+  h1 { margin:0 0 4px; font-size:18px; font-weight:500; }
+  label { font-size:13px; color:#b4b6c3; }
+  input { font:inherit; padding:10px 12px; border-radius:8px; border:1px solid rgba(233,233,237,.2);
+          background:#161826; color:#e9e9ed; }
+  input:focus-visible, button:focus-visible { outline:2px solid #3ee0a0; outline-offset:2px; }
+  button { font:inherit; padding:10px 12px; border-radius:8px; border:1px solid #3ee0a0; background:transparent;
+           color:#a6f0cf; cursor:pointer; }
+  button[disabled] { opacity:.5; cursor:progress; }
+  .msg { margin:0; font-size:13px; min-height:1.5em; }
+  .err { color:#ffb4a8; }
+  .warn { color:#ffd88a; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <p class="eyebrow">Healthy Community Assessment System</p>
-    <h1>Prototype test hub</h1>
-    <p class="lede">Three prototypes to try. Each link opens in a new tab.</p>
-  </header>
+<form id="f" autocomplete="off">
+  <h1>Protected</h1>
+  <label for="pc">Passcode</label>
+  <input id="pc" type="password" autocomplete="current-password" required autofocus>
+  <button id="go" type="submit">Unlock</button>
+  <p id="msg" class="msg err" role="alert" aria-live="polite"></p>
+  <p id="note" class="msg warn"></p>
+</form>
+<script>
+(function () {
+  "use strict";
+  var DATA = {"salt":"GYuKVXWNunRMYcnlPlTKxg==","iv":"3EY+SMokohX8V2eq","iter":300000,"ct":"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"};
+  var KEY = "pp-passcode:exposure-now";
+  var form = document.getElementById("f"), input = document.getElementById("pc"),
+      btn = document.getElementById("go"), msg = document.getElementById("msg"),
+      note = document.getElementById("note");
 
-  <ul>
-    <li>
-      <a class="card" href="https://hcas-production.up.railway.app/hcas" target="_blank" rel="noopener">
-        <span class="name">HCAS · Standard</span>
-        <span class="tag">Live tool</span>
-        <p class="desc">The assessment agent on its own. Set up an assessment for an area, then work through the
-          recommended factors and metrics, data, method, GIS analysis and report.</p>
-        <span class="url">hcas-production.up.railway.app/hcas</span>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="https://hcas-kb-production.up.railway.app/hcas" target="_blank" rel="noopener">
-        <span class="name">HCAS · With the knowledge base</span>
-        <span class="tag">Live tool</span>
-        <p class="desc">The same agent, also drawing on the research knowledge base (literature retrieval and
-          knowledge graph) for its recommendations and methods.</p>
-        <span class="url">hcas-kb-production.up.railway.app/hcas</span>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="exposure-now/" target="_blank" rel="noopener">
-        <span class="name">Exposure Now · Clickable mockup</span>
-        <span class="tag lock">Passcode required</span>
-        <p class="desc">The interface design as a clickable prototype: pick a place and goal, review recommended
-          metrics, load data, and explore the profile maps. Data is a bundled snapshot and the AI steps are scripted.
-          The passcode is shared separately.</p>
-        <span class="url">exposure-now/</span>
-      </a>
-    </li>
-  </ul>
+  if (location.protocol === "file:") {
+    note.textContent = "Opened from a file: the page will unlock, but its relative fetches will fail. " +
+                       "Serve the folder over http (e.g. python3 -m http.server) instead.";
+  }
+  if (!window.crypto || !crypto.subtle) {
+    msg.textContent = "This page needs a secure connection (https:// or http://localhost) to unlock; " +
+                      "your browser has disabled Web Crypto here.";
+    input.disabled = btn.disabled = true;
+    return;
+  }
 
-  <p class="tip">To see what the knowledge base adds, run the same assessment request in both HCAS versions and compare
-    the recommendations.</p>
+  function b64(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
 
-  <footer>Prototypes for review by the project team. Please don't share these links outside the team.</footer>
-</main>
+  async function decrypt(passcode) {
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(passcode),
+                                             "PBKDF2", false, ["deriveKey"]);
+    var key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(DATA.salt), iterations: DATA.iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(DATA.iv) }, key, b64(DATA.ct));
+    return new TextDecoder("utf-8").decode(pt);
+  }
+
+  function store(pc) { try { sessionStorage.setItem(KEY, pc); } catch (e) {} }
+  function stored() { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } }
+  function forget() { try { sessionStorage.removeItem(KEY); } catch (e) {} }
+
+  function show(html) {
+    // Pages that re-fetch their own URL to read their source get the decrypted
+    // HTML instead of this lock page.
+    var self = location.href.split("#")[0], realFetch = window.fetch;
+    if (realFetch) {
+      window.fetch = function (input, init) {
+        try {
+          var url = typeof input === "string" ? input : (input && input.url) || String(input);
+          if (new URL(url, location.href).href.split("#")[0] === self) {
+            return Promise.resolve(new Response(html, { status: 200,
+              headers: { "Content-Type": "text/html; charset=utf-8" } }));
+          }
+        } catch (e) {}
+        return realFetch.apply(this, arguments);
+      };
+    }
+    // document.write, not innerHTML: innerHTML would not run the page's inline scripts.
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  async function attempt(pc, fromStorage) {
+    input.disabled = btn.disabled = true;
+    msg.textContent = fromStorage ? "" : "Unlocking…";
+    var html;
+    try {
+      html = await decrypt(pc);
+    } catch (e) {
+      if (fromStorage) { forget(); msg.textContent = ""; }   // passcode changed since last visit
+      else { msg.textContent = "Wrong passcode. Try again."; }
+      input.value = "";
+      input.disabled = btn.disabled = false;
+      input.focus();
+      return;
+    }
+    store(pc);
+    show(html);
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (input.value) attempt(input.value, false);
+  });
+
+  var remembered = stored();
+  if (remembered) attempt(remembered, true);
+})();
+</script>
 </body>
 </html>
